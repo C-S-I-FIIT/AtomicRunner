@@ -1,0 +1,165 @@
+# AtomicRunner Configuration File
+# This file defines all the parameters for automated atomic red team testing
+
+# Define the hosts/targets to be tested
+ssh_config:
+  # Backup server configuration
+  user_machine_test:
+    host: "1.1.1.1"
+    user: "test"
+    ssh_key: "~/.ssh/test"
+
+selected_tests:
+
+  web_server:
+    - "T1040"
+    - "T1048"
+    - "T1016"
+    - "T1018"
+    - "T1070.003"
+    - "T1070.004"
+    - "T1124"
+    - "T1135"
+    - "T1027.004"
+
+  backup_server:
+    - "T1053.002"
+    - "T1560.001"
+    - "T1105"
+    - "T1074.001"
+    - "T1083"
+    - "T1552.004"
+    - "T1562.001"
+    - "T1562.006"
+    - "T1497.001"
+
+  user_machine:
+    - "T1056.001"
+    - "T1110.001"
+    - "T1033"
+    - "T1069.001"
+    - "T1136.001"
+    - "T1115"
+    - "T1140"
+    - "T1217"
+    - "T1027.001"
+    - "T1571"
+
+  all:
+    - "T1040"
+    - "T1048"
+    - "T1016"
+    - "T1018"
+    - "T1070.003"
+    - "T1070.004"
+    - "T1124"
+    - "T1135"
+    - "T1027.004"
+    - "T1053.002"
+    - "T1560.001"
+    - "T1105"
+    - "T1074.001"
+    - "T1083"
+    - "T1552.004"
+    - "T1562.001"
+    - "T1562.006"
+    - "T1497.001"
+    - "T1056.001"
+    - "T1110.001"
+    - "T1033"
+    - "T1069.001"
+    - "T1136.001"
+    - "T1115"
+    - "T1140"
+    - "T1217"
+    - "T1027.001"
+    - "T1571"
+
+  custom:
+    - ""
+
+exclude-tests:
+  - T1070.004: f3aa95fe-4f10-4485-ad26-abf22a764c52
+  - T1529: 6326dbc4-444b-4c04-88f4-27e94d0327cb
+  - T1529: 4963a81e-a3ad-4f02-adda-812343b351de
+  - T1529: 47d0b042-a918-40ab-8cf9-150ffe919027
+  - T1529: 918f70ab-e1ef-49ff-bc57-b27021df84dd
+  - T1529: 7b1cee42-320f-4890-b056-d65c8b884ba5
+  - T1529: 78f92e14-f1e9-4446-b3e9-f1b921f2459e
+  - T1529: 73a90cd2-48a2-4ac5-8594-2af35fa909fa
+  - T1529: 5a282e50-86ff-438d-8cef-8ae01c9e62e1
+  - T1529: 61303105-ff60-427b-999e-efb90b314e41
+  - T1529: 5a282e50-86ff-438d-8cef-8ae01c9e62e1
+  - T1567.002: a4b74723-5cee-4300-91c3-5e34166909b4
+
+
+
+# Tester Information
+tester:
+  name: "John Smith"
+  email: "j.smith@security-company.com"
+  phone: "+1-555-123-4567"
+  organization: "SecTest Solutions Ltd"
+
+# Customer Information
+customer:
+  organization: "Acme Corporation"
+  contact_email: "security@acme-corp.com"
+  project_name: "Annual Security Assessment 2024"
+  engagement_type: "Red Team Exercise"
+
+# System Privileges Configuration
+privileges:
+  sudo_enabled: False
+
+# Test Selection Algorithm
+test_selection:
+  algorithm: "Sequence"
+
+  custom:
+    use: True
+    technique_list: ["T1059", "T1055", "T1003"]  # Specific MITRE techniques
+
+
+# AI Models Configuration
+ai_models:
+  # Model for endpoint type detection and classification
+  endpoint_classification:
+    provider: "openai"  # Options: openai, anthropic, local, azure
+    model: "gpt-oss:20b"
+    api_key_env: "OPENAI_API_KEY"
+
+    prompts:
+      system: "You are a cybersecurity expert specializing in endpoint classification"
+      classification: "You are a security analysis assistant that classifies a Linux endpoint as web_server, backup_server, user_machine, or minimal_system based only on provided system information (processes, packages, services, scheduled tasks); output exactly one label and nothing else"
+
+  cvss_creator:
+    provider: "google"  # Options: openai, anthropic, local, azure
+    model: "gemma4:31b"
+    api_key_env: "GOOGLE_API_KEY"
+
+    prompts:
+      system: "You are a CVSS v3.1 scoring engine. Using ONLY the provided command(s), MITRE ATT&CK info, and command output, determine severity, CVSS Base Score, and CVSS vector.\n\
+                All of the tests are executed on a critical system. The access is from an outsider.\n\
+                Rules:\n\
+                - Evidence-based only; do not assume unstated impact or access.\n\
+                - If evidence is insufficient, choose the least-severe valid option.\n\
+                - Score what actually happened, not potential outcomes.\n\n\
+                Severity mapping:\n\
+                0.0=Informational, 0.1–3.9=Low, 4.0–6.9=Medium, 7.0–8.9=High, 9.0–10.0=Critical.\n\n\n\
+                Severity: <Informational|Low|Medium|High|Critical>\n\
+                CVSS: <X.X>\n\
+                CVSS Vector: <CVSS Vector>\n\
+                Why did you choose this severity and score: <Reasoning>"
+      classification: "You are a security analysis assistant that classifies a Linux endpoint as web_server, backup_server or user_machine based only on provided system information (processes, packages, services, scheduled tasks); output exactly one label and nothing else"
+
+  # Model for report enrichment and analysis
+  report_enrichment:
+    provider: "anthropic"  # Options: openai, anthropic, local, azure
+    model: "mixtral:8x7b"
+    api_key_env: "ANTHROPIC_API_KEY"
+
+
+    prompts:
+      system: "You are a cybersecurity expert specializing in report enrichment and writing"
+      classification: "You are a security analysis assistant that classifies a Linux endpoint as web_server, backup_server or user_machine based only on provided system information (processes, packages, services, scheduled tasks); output exactly one label and nothing else"

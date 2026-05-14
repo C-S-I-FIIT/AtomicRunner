@@ -1,0 +1,14 @@
+services:
+  navigator:
+    container_name: navigator
+    build: ./attack-navigator/
+    ports:
+      - "127.0.0.1:4200:4200"
+    restart: unless-stopped
+    volumes:
+      - ./resources/example.json:/src/nav-app/src/assets/example.json
+      - ./resources/enterprise-attack.json:/src/nav-app/src/assets/enterprise-attack.json
+
+
+include:
+  - sysreptor/deploy/docker-compose.yml
